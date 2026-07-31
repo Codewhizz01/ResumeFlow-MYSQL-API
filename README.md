@@ -332,6 +332,58 @@ VALUES ('Test', 'invalid_type', 1, NOW(), NOW());
 - Verified error handling by intentionally breaking migration order and inserting invalid enum data
 - Clean separation maintained between this MySQL practice project and the original JSON-based ResumeFlow backend
 
+
+------------------Day-23----------------------------------------------
+
+##  Promises — Why They Exist, How They Work
+
+**Promise** — a way to handle something that takes time, like a database call or a request to the internet. Instead of freezing and waiting, the code gets a Promise immediately, and the real result arrives later. Three states: **pending** (waiting), **resolved** (worked), **rejected** (failed). `.then` runs on success, `.catch` runs on failure.
+
+
+
+**Why they exist**
+- JavaScript is single-threaded — it can only do one thing at a time
+- Some operations take real time to finish (database calls, file reads, network requests)
+- Without Promises, the entire program would freeze while waiting for these slow operations to complete
+- Promises let the code start a slow task, move on, and come back to the result once it's ready — without blocking everything else
+
+**How they work**
+- A Promise is a placeholder object representing a value that isn't ready yet, but will be eventually
+- Every Promise starts in the **pending** state — neither succeeded nor failed yet
+- It then settles into one of two final states:
+  - **resolved** (fulfilled) — the operation completed successfully
+  - **rejected** — the operation failed
+- Once a Promise settles, it never changes state again
+- `.then()` runs a function when the Promise resolves successfully
+- `.catch()` runs a function when the Promise rejects
+- `async`/`await` is a cleaner syntax built on top of the same Promise mechanism — `await` pauses just that function until the Promise settles, then gives back the real result
+
+**Where they're actually used**
+- Any Sequelize database call (`findOne`, `create`, `update`, `destroy`)
+- `bcrypt.hash()` and `bcrypt.compare()`
+- `jwt.sign()` and `jwt.verify()`
+- Any API request or file operation
+
+**The core benefit**
+- While one request is waiting on a Promise to settle, the server isn't frozen — it can work on other incoming requests at the same time
+- This is what allows a single Node.js server to handle many users simultaneously, even though JavaScript itself runs one thing at a time
+
+
+**Callback hell** — when one slow task depends on another, and that on another, using callbacks, the code nests deeper and deeper and drifts to the right. It becomes hard to read and even harder to handle errors properly.
+
+**Solutions to callback hell** — Promises flatten the nesting with a clean `.then` chain instead of callbacks inside callbacks. `async`/`await` goes one step further, letting the slow steps be written as if they run line by line, top to bottom — reads like normal code, and keeps error handling in one place (`try`/`catch`).
+---
+
+
+| | `.then()` / `.catch()` | `async` / `await` |
+|---|---|---|
+| **Success handling** | `.then((result) => {...})` | `const result = await somePromise();` |
+| **Failure handling** | `.catch((error) => {...})` | `catch (error) { ... }` inside `try` |
+| **Structure** | Chained onto the Promise itself | Needs an `async` function wrapper |
+| **Readability** | Fine for one step, gets nested for multiple | Reads top-to-bottom like normal code, even with many steps |
+
+
+
 ---------------------Day-24--------------------------------------
 
 #  Day 24 — Auth, JWT, and npm Versions
@@ -403,4 +455,7 @@ All dependencies in `resumeflow-mysql-api` use `^` (caret), meaning each allows 
 | mysql2 | ^3.23.2 | 3.23.2 → any 3.x.x, never 4.0.0 |
 | sequelize | ^6.37.8 | 6.37.8 → any 6.x.x, never 7.0.0 |
 | sequelize-cli | ^6.6.5 | 6.6.5 → any 6.x.x, never 7.0.0 |
+
+
+
 
