@@ -332,3 +332,75 @@ VALUES ('Test', 'invalid_type', 1, NOW(), NOW());
 - Verified error handling by intentionally breaking migration order and inserting invalid enum data
 - Clean separation maintained between this MySQL practice project and the original JSON-based ResumeFlow backend
 
+---------------------Day-24--------------------------------------
+
+#  Day 24 — Auth, JWT, and npm Versions
+
+##  Task Description 
+
+We learned how authentication works in a Node.js application using register, login, reset password, JWT (JSON Web Token), bcrypt, and npm version symbols (^ and ~). We understood that passwords should never be stored in plain text. Instead, they are converted into a secure one-way hash using bcrypt, making them impossible to recover even if the database is leaked. During login, bcrypt compares the entered password with the stored hash to verify the user.
+
+
+
+
+
+##  Notes — 
+
+**Register** — creates the account, hashes the password so it's never stored as typed, and returns a token right away so the user is logged in immediately after sigup.
+
+
+<img src="./images/register.png" alt="register">
+
+
+**Login** — finds the user by email, compares the typed password against the stored hash with `bcrypt.compareSync`, and issues a fresh token only if they match.
+
+<img src="./images/login.png" alt="login">
+
+
+
+**Reset password** — finds the user, hashes the new password the same way, and overwrites the old hash — so the old password stops working immediately, only the new one succeeds.
+
+<img src="./images/resetpassword.png" alt="resetpassword">
+
+
+**Why we hash** — a hash is one-way; it can never be reversed back into the original password, so even if the database leaks, no one can read anyone's real password.
+
+**Stored password example** — `$2b$10$KR0tMiO/l6JH51Bipc3EPuWnSvA9q6QxRx5lR59WI3YuCCvNJ8Smu` — completely unreadable, no trace of the original.
+
+**JWT structure** — a token is three parts joined by dots: `header.payload.signature`.
+
+<img src="./images/jwt.png" alt="jwt structure">
+
+
+
+- **Header** — `{ alg: 'HS256', typ: 'JWT' }` — just algorithm info.
+- **Payload** — `{ id: 5, role: 'student', iat, exp }` — the actual data, but readable by anyone with the token, so nothing secret goes here.
+- **Signature** — made from our secret key; if even one character of the token changes, the signature breaks and verification fails.
+
+**jwt.verify** — one line that protects every route: a real token verifies successfully and returns the user; a tampered token is rejected with "invalid signature."
+
+**npm version symbols** — a version is MAJOR.MINOR.PATCH, e.g. `4.17.21`.
+- No symbol (`4.17.21`) — locks to that exact version only.
+- `~` tilde (`~4.17.21`) — allows patch updates only, e.g. `4.17.22`.
+- `^` caret (`^4.17.21`) — allows minor + patch updates, e.g. `4.18.0`, `4.99.9`, but never jumps to `5.0.0`.
+- None of these cross a major version automatically, since a major bump can break existing code.
+
+---
+
+
+
+##  My package.json Versions
+
+All dependencies in `resumeflow-mysql-api` use `^` (caret), meaning each allows minor + patch updates but never jumps to the next major version:
+
+| Package | Version | Allows |
+|---|---|---|
+| bcryptjs | ^3.0.3 | 3.0.3 → any 3.x.x, never 4.0.0 |
+| cors | ^2.8.6 | 2.8.6 → any 2.x.x, never 3.0.0 |
+| dotenv | ^17.4.2 | 17.4.2 → any 17.x.x, never 18.0.0 |
+| express | ^5.2.1 | 5.2.1 → any 5.x.x, never 6.0.0 |
+| jsonwebtoken | ^9.0.3 | 9.0.3 → any 9.x.x, never 10.0.0 |
+| mysql2 | ^3.23.2 | 3.23.2 → any 3.x.x, never 4.0.0 |
+| sequelize | ^6.37.8 | 6.37.8 → any 6.x.x, never 7.0.0 |
+| sequelize-cli | ^6.6.5 | 6.6.5 → any 6.x.x, never 7.0.0 |
+

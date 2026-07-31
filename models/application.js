@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
-      Application.belongsTo(models.user,{foreignKey:'UserID'});
+      Application.belongsTo(models.User,{foreignKey:'userID'});
       Application.belongsTo(models.Document,{foreignKey:'documentID'});
     }
   }
