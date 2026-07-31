@@ -47,7 +47,7 @@ async function testResolve() {
     const result = await resolvingPromise();
     console.log("Resolved:", result);
   } catch (error) {
-    console.log("❌ This won't run:", error);
+    console.log(" This won't run:", error);
   }
 }
 
